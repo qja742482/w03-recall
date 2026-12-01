@@ -7,6 +7,7 @@ import sqlite3
 from datetime import datetime
 
 from app.policy_rag import NOT_FOUND
+from app.privacy import mask_pii
 
 log = logging.getLogger(__name__)
 
@@ -26,7 +27,7 @@ def record_policy_query(conn, question: str, result: dict) -> None:
         conn.execute(
             "INSERT INTO policy_queries (question, outcome, guardrail, used_ai, method,"
             " source_count, created_at) VALUES (?,?,?,?,?,?,?)",
-            (question, outcome_of(result), result.get("guardrail"), 1 if result.get("used_ai") else 0,
+            (mask_pii(question), outcome_of(result), result.get("guardrail"), 1 if result.get("used_ai") else 0,
              result.get("method"), len(result.get("sources") or []),
              datetime.now().isoformat(timespec="seconds")),
         )
