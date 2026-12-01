@@ -12,6 +12,7 @@ from fastapi.encoders import jsonable_encoder
 from pydantic import BaseModel, Field   # Field가 없으면 import 줄에 추가
 
 from app import cases as cases_mod
+from app.auth import current_authority
 from app.audit import audit_summary, list_denied_attempts, list_policy_queries, record_policy_query
 from app.db import DEFAULT_DB_PATH, connect, init_db
 from app.loader import load_batches, load_claims, load_shipments
@@ -87,7 +88,6 @@ class OpenCaseIn(BaseModel):
 
 class DecisionIn(BaseModel):
     decided_by: str = "위원장(모의)"
-    authority: str = "품질위원회"
     reason: str = ""
 
 
@@ -154,15 +154,17 @@ def open_case(body: OpenCaseIn, conn=Depends(get_conn)):
             "message": "승인 대기. 회수 실행은 품질위원회 의결 후에만 가능합니다."}
 
 
-@app.post("/cases/{case_id}/approve", summary="품질위원회 승인 (모의)")
-def approve(case_id: int, body: DecisionIn, conn=Depends(get_conn)):
-    _guard(cases_mod.approve_recall, conn, case_id, body.decided_by, body.authority, body.reason)
+@app.post("/cases/{case_id}/approve", summary="품질위원회 승인 (모의). 토큰 필요")
+def approve(case_id: int, body: DecisionIn, conn=Depends(get_conn),
+            authority: str = Depends(current_authority)):
+    _guard(cases_mod.approve_recall, conn, case_id, body.decided_by, authority, body.reason)
     return dict(cases_mod.get_case(conn, case_id))
 
 
-@app.post("/cases/{case_id}/reject", summary="품질위원회 거절 (사유 필수)")
-def reject(case_id: int, body: DecisionIn, conn=Depends(get_conn)):
-    _guard(cases_mod.reject_recall, conn, case_id, body.decided_by, body.authority, body.reason)
+@app.post("/cases/{case_id}/reject", summary="품질위원회 거절 (사유 필수). 토큰 필요")
+def reject(case_id: int, body: DecisionIn, conn=Depends(get_conn),
+           authority: str = Depends(current_authority)):
+    _guard(cases_mod.reject_recall, conn, case_id, body.decided_by, authority, body.reason)
     return dict(cases_mod.get_case(conn, case_id))
 
 
