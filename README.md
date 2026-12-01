@@ -173,7 +173,7 @@
 | 권한 위조 차단 (토큰으로 신원 확인) | 6.5. 실제 작동 | `app/auth.py`, `tests/test_auth.py` |
 | 가상 샘플 데이터로 바로 실행 | 5장. 실제 작동 | `scripts/make_sample_data.py`, `tests/test_sample_data.py` |
 | 푸시마다 자동 테스트 | GitHub Actions | `.github/workflows/tests.yml` |
-
+| Docker로 바로 실행 (샘플 데이터, 비밀값은 이미지에 넣지 않음) | 5장. 실제 작동 | `Dockerfile`, `.dockerignore` |
 ---
 
 ## 5. 실행·재현 방법
@@ -201,6 +201,18 @@ W03_DATA_DIR=sample/data W03_POLICY_DIR=sample/policy python -m uvicorn app.main
 - 아래 `/docs` 따라 하기는 샘플에서도 같은 순서로 된다. 다만 숫자는 샘플 값으로 나온다. 승인 단계에는 아래 **승인 토큰**이 필요하다.
 - Gemini 키가 없으면 정책 질의는 키워드 검색으로 되돌아간다.
 - `pytest`는 `W03_DATA_DIR`를 지정하지 않고 실행한다. 지정하면 원본 숫자를 확인하는 테스트가 샘플 값과 달라 실패한다.
+
+**Docker로 실행 (샘플 데이터)**
+
+```bash
+docker build -t w03-recall .
+docker run --rm -p 8000:8000 --env-file .env w03-recall
+```
+
+- 이미지에는 샘플 데이터만 들어 있어서 원본 없이 바로 `http://127.0.0.1:8000/docs`가 열린다. `B-02-2602-01`은 11.08%로 판정된다.
+- `.env`와 토큰은 **이미지에 넣지 않고**(`.dockerignore`), 실행할 때 `--env-file`로만 전달한다. `.env`가 없으면 `--env-file .env`를 빼고 실행한다. 이 경우 승인·거절만 할 수 없다.
+- 일반 사용자 권한으로 실행한다 (관리자 권한 아님).
+- Windows Git Bash에서 컨테이너 안 경로를 줄 때는 `docker exec 이름 ls //app`처럼 `//`로 시작한다.
 
 **데이터 위치**: 원본 CSV 4개를 `data/original/`에 넣는다 (저장소에는 없음).
 `prod_batch_log_cv.csv`, `qc_claims_cv.csv`, `shipment_batch_link_cv.csv`, `sales_shipments_cv.csv`.
