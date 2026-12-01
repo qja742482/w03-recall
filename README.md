@@ -178,6 +178,22 @@
 python -m venv venv
 source venv/Scripts/activate      # Windows Git Bash
 pip install -r requirements.txt
+
+**샘플 데이터로 바로 실행 (원본 없이)**
+
+저장소에는 가상 샘플(`sample/`)이 들어 있어서, 원본 CSV와 정책 문서가 없어도 실행해 볼 수 있다. 샘플의 숫자는 모두 가상이며 원본과 다르다 (예: 회수 대상 B-02-2602-01은 확정 14,400 / 생산 130,000 = 11.08%).
+
+```bash
+python -m pytest -q                    # 원본이 없으면 원본 숫자를 확인하는 테스트는 건너뛰고, 샘플 테스트 5개는 통과한다
+W03_DATA_DIR=sample/data W03_POLICY_DIR=sample/policy python -m scripts.run_scenarios
+W03_DATA_DIR=sample/data W03_POLICY_DIR=sample/policy python -m uvicorn app.main:app --reload --port 8002
+```
+
+- 샘플은 `python -m scripts.make_sample_data`로 다시 만들 수 있다. 샘플 정책 문서도 새로 쓴 가상 문서이다.
+- 아래 `/docs` 따라 하기는 샘플에서도 같은 순서로 된다. 다만 숫자는 샘플 값으로 나온다.
+- Gemini 키가 없으면 정책 질의는 키워드 검색으로 되돌아간다.
+- `pytest`는 `W03_DATA_DIR`를 지정하지 않고 실행한다. 지정하면 원본 숫자를 확인하는 테스트가 샘플 값과 달라 실패한다.
+
 ```
 
 **데이터 위치**: 원본 CSV 4개를 `data/original/`에 넣는다 (저장소에는 없음).

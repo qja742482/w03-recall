@@ -103,6 +103,8 @@ CREATE TABLE IF NOT EXISTS policy_queries (
 
 
 def connect(path=DEFAULT_DB_PATH) -> sqlite3.Connection:
+    if str(path) != ":memory:":
+        Path(path).parent.mkdir(parents=True, exist_ok=True)   # data/ 가 없어도 만든다
     conn = sqlite3.connect(str(path))
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")

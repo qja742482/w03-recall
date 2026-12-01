@@ -7,4 +7,4 @@ __pycache__/
 # 비밀·로컬 데이터
 .env
 *.db
-data/
+/data/

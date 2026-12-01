@@ -5,11 +5,12 @@
 - CSV 형식: UTF-8, 첫 줄 헤더, 구분자는 쉼표가 아니라 파이프(|).
 """
 import csv
+import os
 from dataclasses import dataclass
 from pathlib import Path
 
-# 이 파일(app/loader.py) 기준으로 프로젝트 폴더의 data/original 을 가리킨다.
-DATA_DIR = Path(__file__).resolve().parent.parent / "data" / "original"
+DATA_DIR = Path(os.environ.get("W03_DATA_DIR")
+                or Path(__file__).resolve().parent.parent / "data" / "original")
 
 BATCH_FILE = "prod_batch_log_cv.csv"
 CLAIM_FILE = "qc_claims_cv.csv"

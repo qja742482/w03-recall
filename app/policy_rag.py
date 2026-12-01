@@ -20,7 +20,8 @@ from typing import Callable, Optional
 
 from app.ai_extractor import _load_dotenv, DEFAULT_MODEL
 
-POLICY_DIR = Path(__file__).resolve().parent.parent / "data" / "policy"
+POLICY_DIR = Path(os.environ.get("W03_POLICY_DIR")
+                  or Path(__file__).resolve().parent.parent / "data" / "policy")
 EMBED_MODEL = "gemini-embedding-001"
 EMBED_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:batchEmbedContents"
 GEN_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
