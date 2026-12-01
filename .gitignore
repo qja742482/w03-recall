@@ -1,0 +1,10 @@
+# 가상환경·캐시
+venv/
+__pycache__/
+.pytest_cache/
+.pytest_tmp/
+
+# 비밀·로컬 데이터
+.env
+*.db
+data/
