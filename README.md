@@ -164,7 +164,7 @@
 ```bash
 python -m venv venv
 source venv/Scripts/activate      # Windows Git Bash
-pip install fastapi uvicorn httpx pytest
+pip install -r requirements.txt
 ```
 
 **데이터 위치**: 원본 CSV 4개를 `data/original/`에 넣는다 (저장소에는 없음).
@@ -288,6 +288,6 @@ flowchart TD
 
 ---
 
-## 7. AI 도구 사용 공개 (초안)
+## 7. AI 도구 사용 공개
 
 이 프로젝트의 설계 논의와 코드·문서 작성에 AI 도구(Claude)를 사용했다. 코드는 직접 실행하고 테스트로 확인했으며, 평가 기준과 한계는 결과를 보고 직접 판단해 기록했다. 원본 수업 자료(CSV와 정책 문서)는 포함하지 않았고 코드와 문서만 제출한다.
